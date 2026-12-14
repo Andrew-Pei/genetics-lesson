@@ -247,37 +247,15 @@ function arrow(x1,y1,x2,y2,col,lw,hd){const h=hd||9;ctx.strokeStyle=col;ctx.line
 function plate(x,y,w,h){rr(x,y,w,h,10,'rgba(6,12,24,.62)','rgba(120,160,220,.22)',1);}
 
 /* ---------- 通用小图标 ---------- */
-/* 眼睛：杏形眼裂；dbl=true 加一道脱离上睑的双眼皮褶皱，false 则上睑弓更低平 */
-function eyePath(s,dbl){
-  const up=dbl?-.60:-.47;                 /* 上睑弓高：双眼皮更拱 */
-  ctx.beginPath();
-  ctx.moveTo(-s,0);
-  ctx.bezierCurveTo(-s*.42,up*s, s*.42,up*s, s,0);
-  ctx.bezierCurveTo(s*.42,s*.36, -s*.42,s*.36, -s,0);
-  ctx.closePath();
-}
+/* 眼睛：double=true 画双眼皮弧线 */
 function eyeIcon(x,y,s,dbl,col){
   col=col||C.text;
-  const lw=Math.max(1.5,s*.075);
-  ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
-  /* 眼白 */
-  eyePath(s,dbl);ctx.fillStyle='#0b1729';ctx.fill();
-  /* 虹膜 / 瞳孔，裁在眼裂内 */
-  ctx.save();ctx.clip();
-  circle(0,-s*.03,s*.33,'#2b4a7a');
-  circle(0,-s*.03,s*.165,'#060d18');
-  circle(s*.10,-s*.15,s*.055,'rgba(255,255,255,.9)');
-  ctx.restore();
-  /* 眼线 */
-  eyePath(s,dbl);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();
-  /* 双眼皮褶皱：与上睑并行、留出缝隙，两端收在上睑外侧不会扎穿眼线 */
-  if(dbl){
-    ctx.lineWidth=lw*.78;
-    ctx.beginPath();
-    ctx.moveTo(-s*.60,-s*.30);
-    ctx.bezierCurveTo(-s*.32,-s*.78, s*.32,-s*.78, s*.66,-s*.24);
-    ctx.stroke();
-  }
+  ctx.save();ctx.translate(x,y);
+  ctx.strokeStyle=col;ctx.lineWidth=s*.09;
+  ctx.beginPath();ctx.ellipse(0,0,s,s*.56,0,0,7);ctx.stroke();
+  circle(0,0,s*.30,'#274068');circle(0,0,s*.15,'#0a1425');
+  circle(s*.08,-s*.09,s*.05,'rgba(255,255,255,.85)');
+  if(dbl){ctx.beginPath();ctx.ellipse(0,-s*.16,s*.82,s*.46,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();}
   ctx.restore();
 }
 /* X 形染色体 */
@@ -331,27 +309,14 @@ function face(x,y,r,o){
   }
   /* 眉毛 + 眼睛 */
   const ex=r*.36,ey=y+r*.02;
-  line(x-ex-r*.13,ey-r*.33,x-ex+r*.13,ey-r*.35,'#3a3a44',r*.05);
-  line(x+ex-r*.13,ey-r*.35,x+ex+r*.13,ey-r*.33,'#3a3a44',r*.05);
-  /* 眼皮：双眼皮在眼球上方拱出一道褶皱；单眼皮只压一条贴近眼球的低平上睑线 */
-  [[-1],[1]].forEach(([sg])=>{
-    const cx2=x+sg*ex;
-    ctx.lineCap='round';
-    if(o.eye==='double'){
-      ctx.strokeStyle='#8a6a4e';ctx.lineWidth=r*.042;
-      ctx.beginPath();
-      ctx.moveTo(cx2-r*.24,ey-r*.12);
-      ctx.quadraticCurveTo(cx2,ey-r*.22,cx2+r*.24,ey-r*.12);
-      ctx.stroke();
-    }else{
-      ctx.strokeStyle='rgba(122,88,62,.6)';ctx.lineWidth=r*.032;
-      ctx.beginPath();
-      ctx.moveTo(cx2-r*.18,ey-r*.105);
-      ctx.quadraticCurveTo(cx2,ey-r*.125,cx2+r*.18,ey-r*.105);
-      ctx.stroke();
-    }
-  });
+  line(x-ex-r*.13,ey-r*.24,x-ex+r*.13,ey-r*.26,'#3a3a44',r*.05);
+  line(x+ex-r*.13,ey-r*.26,x+ex+r*.13,ey-r*.24,'#3a3a44',r*.05);
   circle(x-ex,ey,r*.075,'#22222c');circle(x+ex,ey,r*.075,'#22222c');
+  if(o.eye==='double'){
+    ctx.strokeStyle='#8a6a4e';ctx.lineWidth=r*.035;
+    ctx.beginPath();ctx.arc(x-ex,ey-r*.02,r*.15,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+ex,ey-r*.02,r*.15,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  }
   /* 鼻子 + 嘴 */
   ctx.strokeStyle='rgba(140,100,70,.6)';ctx.lineWidth=r*.035;
   ctx.beginPath();ctx.arc(x,y+r*.22,r*.09,Math.PI*.15,Math.PI*.85);ctx.stroke();
