@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>读懂生命说明书 · 遗传与基因 · 初一科技课</title>
+<style>
+:root{
+  --bg:#080e1c; --panel:#0e182c; --panel2:#142239; --line:#263a60;
+  --text:#e9f1ff; --muted:#94a8cc; --cyan:#37e2d5; --orange:#ff9f43;
+  --blue:#5b9dff; --green:#7ee787; --red:#ff6b7a; --gold:#ffd166;
+  --pink:#ff9ec7; --soft:rgba(120,160,220,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#04070f;overflow:hidden}
+body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  color:var(--text);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;background:#04070f}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--scale,1));
+  background:var(--bg);overflow:hidden;box-shadow:0 0 90px rgba(0,0,0,.9)}
+#stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(110% 80% at 75% 0%,rgba(30,60,120,.20),transparent 60%),
+             radial-gradient(80% 70% at 0% 100%,rgba(20,50,100,.16),transparent 65%)}
+
+/* ---------- 页面 ---------- */
+.slide{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;z-index:3;animation:fadeIn .22s ease both}
+.slide.noanim.active{animation:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- 分步出现（演讲者控制） ---------- */
+.step{opacity:0;visibility:hidden;transform:translateY(14px);pointer-events:none;
+  transition:opacity .4s ease,transform .4s ease,visibility 0s linear .4s}
+.step.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;
+  transition:opacity .4s ease,transform .4s ease,visibility 0s}
+@media (prefers-reduced-motion:reduce){.step,.step.on{transition:none}}
+.no-transition .step{transition:none!important}
+
+/* ---------- 页眉 ---------- */
+.head{position:absolute;left:64px;top:44px;right:64px;z-index:2}
+.head h2{font-size:38px;font-weight:700;letter-spacing:.04em;line-height:1.25}
+
+/* ---------- 正文：左一句，右一图 ---------- */
+.body{position:absolute;left:64px;right:64px;top:160px;bottom:44px;z-index:2;
+  display:grid;grid-template-columns:372px 1fr;gap:24px}
+.left{display:flex;flex-direction:column;min-width:0;padding-bottom:58px}
+.brief{font-size:23px;line-height:1.7;letter-spacing:.01em}
+.brief em{font-style:normal;color:var(--cyan);font-weight:700}
+.brief b{color:#fff;font-weight:700}
+.controls{margin-top:24px;display:flex;flex-direction:column;gap:12px}
+.fb{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);
+  font-size:17px;line-height:1.6;color:var(--muted)}
+.fb.good{color:var(--green)} .fb.bad{color:var(--red)}
+.fb:empty{display:none}
+
+/* ---------- 控件 ---------- */
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font-family:inherit;font-size:17px;cursor:pointer;border-radius:10px;padding:11px 18px;
+  background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:.15s}
+button:hover{border-color:var(--blue);background:#1b2d4d}
+button.primary{background:var(--blue);color:#06122b;border-color:var(--blue);font-weight:700}
+button.primary:hover{background:#7db2ff}
+button.sel{border-color:var(--cyan);background:rgba(55,226,213,.12);color:var(--cyan)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2 button,.grid3 button{width:100%;padding:12px 8px}
+.part{background:linear-gradient(155deg,rgba(120,160,220,.09),rgba(120,160,220,.02));
+  border:1px solid var(--soft);border-radius:12px;padding:12px 14px}
+.part b{display:block;font-size:17px;color:var(--cyan);font-weight:700}
+.part span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.5}
+.part.q b{color:var(--gold)}
+.opt{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--text);
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 14px;cursor:pointer;transition:.15s;user-select:none}
+.opt:hover{border-color:var(--blue)}
+.opt.sel{border-color:var(--cyan);background:rgba(55,226,213,.12);color:var(--cyan)}
+.opt.right{border-color:var(--green);background:rgba(126,231,135,.10)}
+.opt.wrong{border-color:var(--red);background:rgba(255,107,122,.10)}
+.sline{display:flex;align-items:center;justify-content:space-between;
+  font-size:17px;color:var(--muted)}
+.sline b{color:var(--cyan);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:22px;accent-color:var(--cyan);cursor:pointer}
+
+/* ---------- 演示台 ---------- */
+.screen{position:relative;align-self:start;width:100%;border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;background:#0d1628;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+#cv{display:block;width:100%;height:auto;position:relative;z-index:1}
+
+/* ---------- 封面 ---------- */
+.cover-inner{position:absolute;left:96px;top:50%;transform:translateY(-50%);z-index:2;width:540px}
+.cover-inner h1{font-size:84px;font-weight:700;letter-spacing:.06em;line-height:1.18}
+.cover-sub{margin-top:28px;font-size:24px;letter-spacing:.14em;color:var(--cyan)}
+.cover-photo{position:absolute;right:64px;top:50%;transform:translateY(-50%);
+  width:560px;height:420px;border-radius:20px;overflow:hidden;z-index:1;
+  border:1px solid rgba(120,160,220,.22);box-shadow:0 30px 70px rgba(0,0,0,.55);background:#0a1425}
+#coverCv{display:block;width:100%;height:100%}
+
+/* ---------- 结束页 ---------- */
+.end-inner{position:absolute;left:0;right:0;top:210px;text-align:center;z-index:2}
+.end-inner .big{font-size:74px;font-weight:700;letter-spacing:.16em;text-indent:.16em}
+.end-inner .cn{font-size:27px;letter-spacing:.10em;color:var(--cyan);margin-top:26px}
+.end-inner .meta{font-size:18px;letter-spacing:.06em;color:var(--muted);margin-top:36px}
+
+/* ---------- HUD ---------- */
+.pager{position:absolute;right:24px;bottom:12px;z-index:10;font-size:14px;
+  letter-spacing:.12em;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager b{color:var(--text);font-weight:600}
+.progress{position:absolute;left:0;bottom:0;height:2px;width:100%;background:rgba(255,255,255,.06);z-index:10}
+.progress i{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,rgba(55,226,213,.4),var(--cyan));transition:width .35s ease}
+.ctrls{position:absolute;right:24px;top:20px;z-index:12;display:flex;gap:8px}
+.ctrl{width:34px;height:34px;padding:0;border-radius:9px;border:1px solid var(--soft);
+  background:rgba(9,14,28,.55);color:var(--muted);display:grid;place-items:center;font-size:18px}
+.ctrl:hover{color:var(--text);border-color:var(--cyan);background:var(--panel2)}
+.ctrl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+.pnav{position:absolute;left:26px;bottom:14px;z-index:12;display:flex;gap:10px}
+.pnav button{width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--soft);
+  background:rgba(9,14,28,.62);color:var(--text);display:grid;place-items:center;
+  cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.pnav button:hover{border-color:var(--cyan);background:var(--panel2);color:var(--cyan)}
+.pnav button:active{transform:scale(.95)}
+.pnav button:disabled{opacity:.26;cursor:default;border-color:var(--soft);
+  background:rgba(9,14,28,.4);color:var(--muted)}
+.pnav svg{width:22px;height:22px;stroke:currentColor;fill:none;
+  stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 目录 / 黑屏 ---------- */
+.overlay{position:absolute;inset:0;z-index:20;background:rgba(6,10,22,.95);
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;padding:44px 64px}
+.overlay.show{opacity:1;visibility:visible}
+.ov-head{display:flex;justify-content:space-between;align-items:flex-end}
+.ov-head h2{font-size:30px;font-weight:700;letter-spacing:.1em}
+.ov-head h2 small{font-size:13px;letter-spacing:.2em;color:var(--muted);margin-left:12px;font-weight:400}
+.ov-head span{font-size:16px;letter-spacing:.16em;color:var(--muted)}
+.toc{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:24px}
+.toc-item{border:1px solid var(--soft);border-radius:12px;padding:13px 16px;cursor:pointer;
+  display:flex;gap:14px;align-items:baseline;background:rgba(255,255,255,.02);transition:.18s}
+.toc-item:hover{border-color:var(--cyan);background:rgba(55,226,213,.07)}
+.toc-item.cur{border-color:var(--cyan);background:rgba(55,226,213,.11)}
+.toc-item .n{font-size:15px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.toc-item .t{font-size:18px;font-weight:600}
+.ov-foot{margin-top:22px;font-size:15px;letter-spacing:.1em;color:var(--muted)}
+.ov-foot b{color:var(--text);font-weight:600}
+.blackout{position:absolute;inset:0;background:#000;z-index:25;opacity:0;visibility:hidden;
+  transition:.25s;display:grid;place-items:center;cursor:pointer}
+.blackout.show{opacity:1;visibility:visible}
+.blackout span{font-size:16px;letter-spacing:.3em;color:rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 封面 -->
+    <section class="slide cover noanim active">
+      <div class="cover-inner">
+        <h1>读懂<br>生命说明书</h1>
+        <div class="cover-sub">遗传与基因 · 初一科技课</div>
+      </div>
+      <div class="cover-photo"><canvas id="coverCv"></canvas></div>
+    </section>
+
+    <!-- 授课页（内容随站点切换） -->
+    <section class="slide lesson" id="lesson">
+      <div class="head step">
+        <h2 id="title"></h2>
+      </div>
+      <div class="body">
+        <div class="left">
+          <p class="brief step" id="brief"></p>
+          <div class="controls step" id="controls"></div>
+          <div class="fb" id="fb"></div>
+        </div>
+        <div class="screen step"><canvas id="cv"></canvas></div>
+      </div>
+    </section>
+
+    <!-- 结束页 -->
+    <section class="slide end noanim">
+      <div class="end-inner">
+        <div class="big step">独一无二的你</div>
+        <div class="cn step">基因一半来自爸爸 · 一半来自妈妈 · 环境与你共同书写</div>
+      </div>
+    </section>
+
+    <div class="pager" id="pager"></div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="ctrls">
+      <button class="ctrl" id="btnMenu" title="目录 (O)">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ctrl" id="btnFull" title="全屏 (F)">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="pnav">
+      <button id="btnPrev" title="上一页 (←)" aria-label="上一页">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="btnNext" title="下一页 (→)" aria-label="下一页">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+
+    <!-- 目录 -->
+    <div class="overlay" id="overlay">
+      <div class="ov-head">
+        <h2>目录 <small>CONTENTS</small></h2>
+        <span>读懂生命说明书 · 遗传与基因</span>
+      </div>
+      <div class="toc" id="toc"></div>
+      <div class="ov-foot">← → 翻页 / 逐步显示　·　<b>O</b> 目录　·　<b>F</b> 全屏　·　<b>B</b> 黑屏　·　<b>Esc</b> 退出　·　<b>#3</b> 直接定位</div>
+    </div>
+
+    <!-- 黑屏 -->
+    <div class="blackout" id="blackout"><span>B / ESC 返回</span></div>
+  </div>
+</div>
+
+<script>
+/* ========================= 演示台绘制（逻辑画布 760 × 480） ========================= */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=760,H=480, dpr=Math.min(2,window.devicePixelRatio||1);
+cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+const C={bg:'#0d1628',text:'#e9f1ff',muted:'#94a8cc',cyan:'#37e2d5',orange:'#ff9f43',
+  blue:'#5b9dff',green:'#7ee787',red:'#ff6b7a',gold:'#ffd166',pink:'#ff9ec7',line:'#263a60'};
+const F='"PingFang SC","Microsoft YaHei",sans-serif';
+const $=id=>document.getElementById(id);
+let cur=0,S={},stepIdx=0,pageReveals=[];
+function fb(s,cls){const e=$('fb');e.textContent=s||'';e.className='fb'+(cls?' '+cls:'');}
+
+function bg(){ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(91,157,255,.06)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}}
+function T(s,x,y,sz,col,align,weight){ctx.font=(weight||'400')+' '+sz+'px '+F;
+  ctx.fillStyle=col||C.text;ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';ctx.fillText(s,x,y);}
+function rr(x,y,w,h,r,fill,stroke,lw){ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
+  if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}}
+function circle(x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);
+  if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}}
+function line(x1,y1,x2,y2,col,lw,dash){ctx.save();if(dash)ctx.setLineDash(dash);
+  ctx.strokeStyle=col;ctx.lineWidth=lw||2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+function arrow(x1,y1,x2,y2,col,lw,hd){const h=hd||9;ctx.strokeStyle=col;ctx.lineWidth=lw||2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-.52),y2-h*Math.sin(a-.52));
+  ctx.lineTo(x2-h*Math.cos(a+.52),y2-h*Math.sin(a+.52));ctx.closePath();ctx.fillStyle=col;ctx.fill();}
+function plate(x,y,w,h){rr(x,y,w,h,10,'rgba(6,12,24,.62)','rgba(120,160,220,.22)',1);}
+
+/* ---------- 通用小图标 ---------- */
+/* 眼睛：double=true 画双眼皮弧线 */
+function eyeIcon(x,y,s,dbl,col){
+  col=col||C.text;
+  ctx.save();ctx.translate(x,y);
+  ctx.strokeStyle=col;ctx.lineWidth=s*.09;
+  ctx.beginPath();ctx.ellipse(0,0,s,s*.56,0,0,7);ctx.stroke();
+  circle(0,0,s*.30,'#274068');circle(0,0,s*.15,'#0a1425');
+  circle(s*.08,-s*.09,s*.05,'rgba(255,255,255,.85)');
+  if(dbl){ctx.beginPath();ctx.ellipse(0,-s*.16,s*.82,s*.46,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();}
+  ctx.restore();
+}
+/* X 形染色体 */
+function chromosome(x,y,h,col,lw){
+  ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw||h*.16;ctx.lineCap='round';
+  const w=h*.40;
+  ctx.beginPath();ctx.moveTo(x-w/2,y-h/2);ctx.lineTo(x+w/2,y+h/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+w/2,y-h/2);ctx.lineTo(x-w/2,y+h/2);ctx.stroke();
+  circle(x,y,h*.085,'#0d1628',col,2);
+  ctx.restore();
+}
+/* 水平双螺旋：cx,cy 中心，len 长度，amp 振幅，n 个周期，phase 相位；rung=true 画横档 */
+function helix(cx,cy,len,amp,n,phase,colA,colB,rung){
+  const x0=cx-len/2,x1=cx+len/2,steps=Math.floor(len/4);
+  const Y=x=>amp*Math.sin((x-x0)/len*n*2*Math.PI+phase);
+  if(rung){
+    for(let x=x0;x<=x1;x+=len/(n*8)){
+      const y=Y(x),d=Math.cos((x-x0)/len*n*2*Math.PI+phase);
+      const a=.25+.55*Math.abs(d);
+      ctx.strokeStyle='rgba(233,241,255,'+(a*.55)+')';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(x,cy-y);ctx.lineTo(x,cy+y);ctx.stroke();
+    }
+  }
+  [[1,colA],[-1,colB]].forEach(([sg,col])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<=steps;i++){const x=x0+(x1-x0)*i/steps;const y=cy+sg*Y(x);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+  });
+}
+/* 卡通头像：o={skin,hair:'straight'|'curly',eye:'double'|'single',small} */
+function face(x,y,r,o){
+  o=o||{};const skin=o.skin||'#f2c9a0',hairC='#2c2c36';
+  /* 耳朵 */
+  circle(x-r*.84,y+r*.02,r*.16,skin);circle(x+r*.84,y+r*.02,r*.16,skin);
+  /* 头 */
+  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(x,y,r*.86,r,0,0,7);ctx.fill();
+  /* 头发 */
+  ctx.fillStyle=hairC;
+  if(o.hair==='curly'){
+    for(let i=0;i<7;i++){
+      const a=Math.PI*(1.02+i*.16),hx=x+Math.cos(a)*r*.80,hy=y+Math.sin(a)*r*.86;
+      circle(hx,hy,r*.26,hairC);
+    }
+    ctx.beginPath();ctx.ellipse(x,y-r*.42,r*.72,r*.52,0,Math.PI,0);ctx.fill();
+  }else{
+    ctx.beginPath();ctx.ellipse(x,y-r*.30,r*.87,r*.72,0,Math.PI,0);ctx.fill();
+    ctx.fillRect(x-r*.87,y-r*.34,r*.10,r*.36);
+    ctx.fillRect(x+r*.77,y-r*.34,r*.10,r*.36);
+  }
+  /* 眉毛 + 眼睛 */
+  const ex=r*.36,ey=y+r*.02;
+  line(x-ex-r*.13,ey-r*.24,x-ex+r*.13,ey-r*.26,'#3a3a44',r*.05);
+  line(x+ex-r*.13,ey-r*.26,x+ex+r*.13,ey-r*.24,'#3a3a44',r*.05);
+  circle(x-ex,ey,r*.075,'#22222c');circle(x+ex,ey,r*.075,'#22222c');
+  if(o.eye==='double'){
+    ctx.strokeStyle='#8a6a4e';ctx.lineWidth=r*.035;
+    ctx.beginPath();ctx.arc(x-ex,ey-r*.02,r*.15,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+ex,ey-r*.02,r*.15,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  }
+  /* 鼻子 + 嘴 */
+  ctx.strokeStyle='rgba(140,100,70,.6)';ctx.lineWidth=r*.035;
+  ctx.beginPath();ctx.arc(x,y+r*.22,r*.09,Math.PI*.15,Math.PI*.85);ctx.stroke();
+  ctx.strokeStyle='#b06a5a';ctx.lineWidth=r*.05;
+  ctx.beginPath();ctx.arc(x,y+r*.40,r*.24,Math.PI*.15,Math.PI*.85);ctx.stroke();
+  /* 腮红 */
+  circle(x-r*.52,y+r*.30,r*.10,'rgba(255,140,140,.20)');
+  circle(x+r*.52,y+r*.30,r*.10,'rgba(255,140,140,.20)');
+}
+
+/* ========================= 封面：旋转双螺旋 ========================= */
+const coverCv=$('coverCv'),cctx=coverCv.getContext('2d');
+coverCv.width=560*dpr;coverCv.height=420*dpr;cctx.setTransform(dpr,0,0,dpr,0,0);
+const BASES=['A','T','C','G'];
+function drawCover(t){
+  cctx.fillStyle='#0a1425';cctx.fillRect(0,0,560,420);
+  const cx=280,top=30,bot=390,len=bot-top;
+  const N=26;
+  for(let i=0;i<=N;i++){
+    const y=top+len*i/N;
+    const ph=y*.016+t*.7;
+    const x1=cx+Math.sin(ph)*110,x2=cx+Math.sin(ph+Math.PI)*110;
+    const d=Math.cos(ph),a=.18+.5*Math.abs(d);
+    cctx.strokeStyle='rgba(233,241,255,'+(a*.6)+')';cctx.lineWidth=3;
+    cctx.beginPath();cctx.moveTo(x1,y);cctx.lineTo(x2,y);cctx.stroke();
+    if(i%2===0){
+      const pair=[['A','T'],['C','G'],['T','A'],['G','C']][(i/2)%4];
+      cctx.font='700 15px '+F;cctx.textAlign='center';
+      cctx.fillStyle='rgba(55,226,213,'+a+')';cctx.fillText(pair[0],x1,y+5);
+      cctx.fillStyle='rgba(255,158,199,'+a+')';cctx.fillText(pair[1],x2,y+5);
+    }
+    const r=5+3*Math.abs(d);
+    cctx.beginPath();cctx.arc(x1,y,r,0,7);cctx.fillStyle='rgba(55,226,213,'+(.35+.6*Math.abs(d))+')';cctx.fill();
+    cctx.beginPath();cctx.arc(x2,y,r,0,7);cctx.fillStyle='rgba(255,158,199,'+(.35+.6*Math.abs(d))+')';cctx.fill();
+  }
+}
+
+/* ========================= 12 站：每站一句 + 一组控件 + 一幅演示 ========================= */
+const steps=[
+/* 0 ---------------------------------------------------------------- 观察一家人 */
+{
+ k:'第 1 站 · 观察', t:'这一家子，哪里像？',
+ brief:'看看右边的一家人。<em>和同桌说一说</em>：两个孩子和爸妈，哪里像？哪里不像？',
+ ctrls:()=>`<div class="grid2">
+  <div class="part"><b>眼皮像谁？</b><span>哥哥和妹妹一样吗？</span></div>
+  <div class="part"><b>头发像谁？</b><span>直发和卷发分别来自谁？</span></div>
+  <div class="part"><b>为什么像？</b><span>爸妈给了孩子什么？</span></div>
+  <div class="part q"><b>是全部都像吗？</b><span>带着问题上完这节课</span></div></div>`,
+ reset:()=>{},
+ draw:(dt,t)=>{
+   bg();
+   T('幸福一家人',W/2,44,20,C.text,'center','700');
+   const fam=[
+     {x:120,y:205,r:82,eye:'single',hair:'straight',nm:'爸爸',tag:'单眼皮 · 直发'},
+     {x:305,y:205,r:82,eye:'double',hair:'curly',nm:'妈妈',tag:'双眼皮 · 卷发'},
+     {x:490,y:215,r:72,eye:'double',hair:'straight',nm:'哥哥',tag:'？'},
+     {x:655,y:215,r:66,eye:'single',hair:'curly',nm:'妹妹',tag:'？'}];
+   fam.forEach((p,i)=>{
+     face(p.x,p.y,p.r,{eye:p.eye,hair:p.hair});
+     T(p.nm,p.x,p.y+p.r+36,19,C.text,'center','700');
+     T(p.tag,p.x,p.y+p.r+62,14,i<2?C.muted:C.gold,'center');
+   });
+   line(220,300,400,300,'rgba(148,168,204,.35)',2,[4,6]);
+   line(385,300,575,300,'rgba(148,168,204,.35)',2,[4,6]);
+   T('孩子身上的特征，是从哪里来的？',W/2,436,18,C.cyan,'center','700');
+ }
+},
+/* 1 ---------------------------------------------------------------- 先天还是后天 */
+{
+ k:'第 2 站 · 分一分', t:'哪些特征能传给下一代？',
+ brief:'点选你认为<em>能从父母那里继承</em>的特征（可多选），然后提交。',
+ ctrls:()=>`<div class="grid2">
+  <div class="opt" data-act="trait" data-i="0">双眼皮</div>
+  <div class="opt" data-act="trait" data-i="1">能卷舌</div>
+  <div class="opt" data-act="trait" data-i="2">血型</div>
+  <div class="opt" data-act="trait" data-i="3">晒黑的皮肤</div>
+  <div class="opt" data-act="trait" data-i="4">剪短的发型</div>
+  <div class="opt" data-act="trait" data-i="5">练出的肌肉</div></div>
+  <div class="row"><button class="primary" data-act="traitsubmit">提交答案</button></div>`,
+ reset:()=>{S.picked=new Set();S.judged=false;},
+ draw:()=>{
+   bg();
+   if(!S.judged){
+     T('能遗传的，藏在「说明书」里',W/2,52,19,C.text,'center','700');
+     face(W/2,205,95,{eye:'double',hair:'curly'});
+     T('想一想：哪些是天生带来的？',W/2,360,17,C.muted,'center');
+     T('哪些是出生后才改变的？',W/2,392,17,C.muted,'center');
+     return;
+   }
+   T('先天遗传',215,56,21,C.cyan,'center','700');
+   T('后天获得',565,56,21,C.orange,'center','700');
+   const L=['双眼皮','能卷舌','血型'],R=['晒黑的皮肤','剪短的发型','练出的肌肉'];
+   L.forEach((s,i)=>{
+     rr(95,92+i*96,240,72,12,'rgba(55,226,213,.08)',C.cyan,1.6);
+     T(s,215,138+i*96,22,C.cyan,'center','700');
+   });
+   R.forEach((s,i)=>{
+     rr(445,92+i*96,240,72,12,'rgba(255,159,67,.07)',C.orange,1.6);
+     T(s,565,138+i*96,22,C.orange,'center','700');
+   });
+   T('后天获得的特征，不会写进说明书传给下一代',W/2,442,16,C.muted,'center');
+ }
+},
+/* 2 ---------------------------------------------------------------- 层层放大 */
+{
+ k:'第 3 站 · 找说明书', t:'遗传的「说明书」藏在哪里？',
+ brief:'点「再放大一层」，从一颗细胞，一直看到 <em>DNA</em>。',
+ ctrls:()=>`<div class="row">
+  <button class="primary" data-act="zoomin">再放大一层</button>
+  <button data-act="zoomout">退回起点</button></div>
+  <div class="part"><b>细胞 → 细胞核 → 染色体 → DNA</b>
+  <span>说明书一级一级藏在细胞里，人体细胞核里有 23 对（46 条）染色体。</span></div>`,
+ reset:()=>{S.lv=0;},
+ draw:(dt,t)=>{
+   bg();
+   const lv=S.lv;
+   const names=['细胞','细胞核','染色体','DNA'];
+   if(lv===0){
+     ctx.fillStyle='rgba(91,157,255,.10)';
+     ctx.beginPath();ctx.ellipse(W/2,225,215,155,0,0,7);ctx.fill();
+     ctx.strokeStyle=C.blue;ctx.lineWidth=3;ctx.stroke();
+     ctx.fillStyle='rgba(55,226,213,.18)';
+     circle(W/2,225,66,'rgba(55,226,213,.20)',C.cyan,3);
+     for(let i=0;i<9;i++){
+       const a=i/9*7,r=120+((i*37)%40);
+       circle(W/2+Math.cos(a)*r,225+Math.sin(a)*r*.66,7,'rgba(255,209,102,.4)');
+     }
+     T('细胞膜',W/2+150,110,15,C.blue,'center');
+     T('细胞核',W/2,232,17,C.cyan,'center','700');
+     arrow(W/2+130,400,W/2+40,282,C.cyan,2);
+     T('说明书在核里',W/2+150,420,15,C.cyan,'center');
+   }else if(lv===1){
+     circle(W/2,225,158,'rgba(55,226,213,.08)',C.cyan,3);
+     circle(W/2,225,150,null,'rgba(55,226,213,.35)',1.5);
+     const pos=[[-70,-60,.5],[-10,-80,-.4],[60,-55,.9],[-85,20,-.8],[-15,5,.3],[65,25,-.5],[-45,85,.7],[40,90,-.2]];
+     pos.forEach((p,i)=>{
+       chromosome(W/2+p[0],225+p[1],64,i%2?C.pink:C.blue,10);
+     });
+     T('23 对 · 46 条染色体（示意）',W/2,428,17,C.text,'center','700');
+   }else if(lv===2){
+     chromosome(W/2-70,215,250,C.blue,36);
+     T('一条染色体',W/2-70,392,18,C.text,'center','700');
+     arrow(W/2+40,300,W/2+160,360,C.gold,2.5);
+     helix(W/2+150,180,190,26,2.2,t*.9,C.cyan,C.pink,true);
+     T('拆开看：',W/2+150,120,15,C.muted,'center');
+     T('DNA + 蛋白质',W/2+150,248,17,C.gold,'center','700');
+     T('染色体由 DNA 和蛋白质组成',W/2,440,17,C.text,'center');
+   }else{
+     helix(W/2,205,560,62,3,t*.9,C.cyan,C.pink,true);
+     T('DNA：像一架拧成麻花的梯子',W/2,352,20,C.text,'center','700');
+     T('说明书就写在这架「梯子」上',W/2,392,16,C.cyan,'center');
+   }
+   /* 层级进度 */
+   for(let i=0;i<4;i++){
+     const x=150+i*160,col=i===lv?C.cyan:C.muted;
+     if(i>0)arrow(x-108,64,x-58,64,i<=lv?C.cyan:C.line,2,7);
+     T(names[i],x,70,17,col,'center',i===lv?'700':'400');
+   }
+ }
+},
+/* 3 ---------------------------------------------------------------- 碱基配对 */
+{
+ k:'第 4 站 · 配对密码', t:'DNA 的「梯子」怎么拼？',
+ brief:'梯子上只有 4 种字母：A T C G。配对规则：<em>A 配 T，C 配 G</em>。把缺的一半补齐。',
+ ctrls:()=>`<div class="grid2">
+  <button data-act="base" data-b="A">A</button>
+  <button data-act="base" data-b="T">T</button>
+  <button data-act="base" data-b="C">C</button>
+  <button data-act="base" data-b="G">G</button></div>
+  <div class="row"><button data-act="basereset">重来一次</button></div>`,
+ reset:()=>{S.seq=['A','T','G','C','T','A'];S.filled=[];S.err=-1;},
+ draw:(dt,t)=>{
+   bg();
+   T('配对规则：A ↔ T　　C ↔ G',W/2,52,20,C.gold,'center','700');
+   const PAIR={A:'T',T:'A',C:'G',G:'C'};
+   const x0=140,gap=96,yT=150,yB=320,sz=54;
+   line(x0-40,yT,x0+gap*5+40,yT,'rgba(55,226,213,.5)',5);
+   line(x0-40,yB,x0+gap*5+40,yB,'rgba(255,158,199,.5)',5);
+   S.seq.forEach((b,i)=>{
+     const x=x0+i*gap;
+     const done=i<S.filled.length,curQ=i===S.filled.length;
+     /* 横档：两条氢键 A-T / 三条 C-G */
+     const bonds=(b==='A'||b==='T')?2:3;
+     for(let k=0;k<bonds;k++){
+       const off=(k-(bonds-1)/2)*9;
+       line(x+off,yT+sz/2,x+off,yB-sz/2,done?'rgba(233,241,255,.55)':'rgba(233,241,255,.14)',2.5,[5,5]);
+     }
+     rr(x-sz/2,yT-sz/2,sz,sz,10,'rgba(55,226,213,.14)',C.cyan,2);
+     T(b,x,yT+9,28,C.cyan,'center','700');
+     if(done){
+       rr(x-sz/2,yB-sz/2,sz,sz,10,'rgba(255,158,199,.14)',C.pink,2);
+       T(S.filled[i],x,yB+9,28,C.pink,'center','700');
+     }else{
+       const flash=curQ&&S.err===i&&(t*4)%1<.5;
+       rr(x-sz/2,yB-sz/2,sz,sz,10,flash?'rgba(255,107,122,.25)':'rgba(6,12,24,.6)',
+         curQ?C.gold:C.line,curQ?2.5:1.5);
+       T(curQ?'?':'·',x,yB+9,26,curQ?C.gold:C.muted,'center','700');
+     }
+   });
+   if(S.filled.length>=6){
+     T('配对完成！每条链都能当模板，复制出另一条链',W/2,418,18,C.green,'center','700');
+   }else{
+     T('上排是给定的，下排该配什么？按顺序点左侧字母',W/2,418,16,C.muted,'center');
+   }
+ }
+},
+/* 4 ---------------------------------------------------------------- 基因片段 */
+{
+ k:'第 5 站 · 基因', t:'基因 = DNA 上有用的一小段',
+ brief:'DNA 很长，其中<em>决定某个特征的片段</em>叫基因。切换基因，看看它管什么。',
+ ctrls:()=>`<div class="grid3">
+  <button data-act="gene" data-g="0">基因① 眼皮</button>
+  <button data-act="gene" data-g="1">基因② 卷舌</button>
+  <button data-act="gene" data-g="2">基因③ 血型</button></div>
+  <div class="part"><b>基因是有遗传效应的 DNA 片段</b>
+  <span>一条 DNA 上有成千上万个基因，各管一件事。</span></div>`,
+ reset:()=>{S.g=0;},
+ draw:(dt,t)=>{
+   bg();
+   const segs=[{x:170,nm:'基因①'},{x:380,nm:'基因②'},{x:590,nm:'基因③'}];
+   /* 长 DNA 带 */
+   helix(W/2,110,600,20,5,t*.6,'rgba(55,226,213,.55)','rgba(255,158,199,.55)',false);
+   segs.forEach((s,i)=>{
+     const on=S.g===i;
+     rr(s.x-72,70,144,80,10,on?'rgba(255,209,102,.16)':'rgba(6,12,24,.35)',
+       on?C.gold:'rgba(120,160,220,.25)',on?2.5:1.2);
+     T(s.nm,s.x,50,15,on?C.gold:C.muted,'center',on?'700':'400');
+     if(on)arrow(s.x,158,s.x,208,C.gold,2.5);
+   });
+   const info=[
+     {nm:'决定眼皮类型',desc:'双眼皮还是单眼皮'},
+     {nm:'决定能否卷舌',desc:'舌头能不能卷成 U 形'},
+     {nm:'决定血型',desc:'A 型 / B 型 / AB 型 / O 型'}][S.g];
+   /* 下方图标区 */
+   if(S.g===0){
+     eyeIcon(W/2,300,74,true,C.cyan);
+   }else if(S.g===1){
+     /* 嘴 + 卷舌 */
+     ctx.strokeStyle=C.cyan;ctx.lineWidth=5;
+     ctx.beginPath();ctx.ellipse(W/2,290,80,34,0,0,7);ctx.stroke();
+     rr(W/2-26,296,52,74,24,'rgba(255,158,199,.35)',C.pink,3);
+     ctx.beginPath();ctx.ellipse(W/2,336,26,32,0,0,Math.PI);ctx.stroke();
+   }else{
+     ctx.fillStyle='rgba(255,107,122,.85)';
+     ctx.beginPath();ctx.moveTo(W/2,238);
+     ctx.bezierCurveTo(W/2+70,320,W/2+52,386,W/2,386);
+     ctx.bezierCurveTo(W/2-52,386,W/2-70,320,W/2,238);ctx.fill();
+     T('ABO',W/2,346,30,'#fff','center','700');
+   }
+   T(info.nm,W/2,424,20,C.gold,'center','700');
+   T(info.desc,W/2,456,15,C.muted,'center');
+ }
+},
+/* 5 ---------------------------------------------------------------- 成对基因 */
+{
+ k:'第 6 站 · 成对出现', t:'你为什么有两个「眼皮基因」？',
+ brief:'染色体成对：一条来自爸爸，一条来自妈妈，基因也成对。<em>点组合，看结果</em>。',
+ ctrls:()=>`<div class="grid3">
+  <button data-act="gt" data-g="AA">AA</button>
+  <button data-act="gt" data-g="Aa">Aa</button>
+  <button data-act="gt" data-g="aa">aa</button></div>
+  <div class="part"><b>A 显性 · a 隐性</b>
+  <span>只要有一个 A，就表现双眼皮；只有两个都是 a，才是单眼皮。（教学简化模型）</span></div>`,
+ reset:()=>{S.gt='AA';},
+ draw:()=>{
+   bg();
+   const g=S.gt||'AA';
+   /* 一对同源染色体 */
+   chromosome(170,200,210,C.blue,30);
+   chromosome(300,200,210,C.pink,30);
+   T('来自爸爸',170,352,16,C.blue,'center','700');
+   T('来自妈妈',300,352,16,C.pink,'center','700');
+   rr(152,178,36,40,8,'#0d1628',C.gold,2);
+   T(g[0],170,206,24,C.gold,'center','700');
+   rr(282,178,36,40,8,'#0d1628',C.gold,2);
+   T(g[1],300,206,24,C.gold,'center','700');
+   T('同一位置，同一对基因',235,400,14,C.muted,'center');
+   /* 结果 */
+   const dbl=g!=='aa';
+   eyeIcon(565,190,88,dbl,dbl?C.cyan:C.orange);
+   T(g,565,90,40,C.text,'center','700');
+   T(dbl?'双眼皮':'单眼皮',565,300,30,dbl?C.cyan:C.orange,'center','700');
+   T(dbl?(g==='AA'?'两个显性基因':'显性 A 盖过了隐性 a'):'两个都是隐性基因',565,340,15,C.muted,'center');
+   T('aa 的单眼皮爸妈，会把 a 传给孩子',W/2,448,16,C.muted,'center');
+ }
+},
+/* 6 ---------------------------------------------------------------- 分离 */
+{
+ k:'第 7 站 · 一分为二', t:'生孩子时，成对的基因怎么分？',
+ brief:'形成精子和卵细胞时，<em>成对的基因分开</em>，每个生殖细胞只拿一个。点按钮看分离。',
+ ctrls:()=>`<div class="row">
+  <button class="primary" data-act="split" data-p="dad">爸爸 Aa：产生精子</button></div>
+  <div class="row">
+  <button class="primary" data-act="split" data-p="mom">妈妈 Aa：产生卵细胞</button></div>
+  <div class="row"><button data-act="splitreset">重置</button></div>`,
+ reset:()=>{S.dad=0;S.mom=0;},
+ tick:(dt)=>{
+   if(S.dad>0&&S.dad<1)S.dad=Math.min(1,S.dad+dt*.7);
+   if(S.mom>0&&S.mom<1)S.mom=Math.min(1,S.mom+dt*.7);
+ },
+ draw:()=>{
+   bg();
+   [['dad',210,C.blue,'爸爸的细胞','精子'],['mom',550,C.pink,'妈妈的细胞','卵细胞']].forEach(([key,cx,col,nm,kid])=>{
+     const p=S[key]; /* 0 未开始，0~1 动画，1 完成 */
+     T(nm,cx,52,18,col,'center','700');
+     if(p===0){
+       circle(cx,215,95,'rgba(91,157,255,.06)',col,2.5);
+       chromosome(cx-30,215,110,C.blue,16);
+       chromosome(cx+30,215,110,C.pink,16);
+       T('A',cx-30,222,20,C.gold,'center','700');
+       T('a',cx+30,222,20,C.gold,'center','700');
+       T('Aa 成对',cx,352,16,C.muted,'center');
+     }else{
+       const e=p<.5?p*2:1; /* 0~1 先分开 */
+       const off=80*Math.min(1,p*1.4);
+       [-1,1].forEach(sg=>{
+         const x=cx+sg*off;
+         circle(x,215,58+14*p,'rgba(91,157,255,.08)',col,2.5);
+         chromosome(x,215,80+20*p,sg<0?C.blue:C.pink,13);
+         T(sg<0?'A':'a',x,223,20,C.gold,'center','700');
+       });
+       if(p>=1){
+         T('各拿一个',cx,352,16,C.green,'center','700');
+         T(kid+'：一半 A，一半 a',cx,402,17,col,'center','700');
+       }
+     }
+   });
+   line(W/2,80,W/2,420,'rgba(120,160,220,.18)',1.5,[6,8]);
+   if(S.dad>=1&&S.mom>=1)T('接下来：一个精子 + 一个卵细胞 = 孩子的基因',W/2,452,17,C.cyan,'center','700');
+ }
+},
+/* 7 ---------------------------------------------------------------- 棋盘法 */
+{
+ k:'第 8 站 · 拼孩子', t:'Aa × Aa，孩子是什么样？',
+ brief:'爸爸给一个、妈妈给一个。<em>点「随机结合」</em>，把四个格子填满，看有什么规律。',
+ ctrls:()=>`<div class="row">
+  <button class="primary" data-act="cross1">随机结合 1 次</button>
+  <button data-act="crossall">自动填满</button>
+  <button data-act="crossreset">重置</button></div>
+  <div class="part"><b>每个格子 = 一种可能的组合</b>
+  <span>每次结合都是随机的，四种组合机会均等。</span></div>`,
+ reset:()=>{S.cells=[null,null,null,null];},
+ draw:()=>{
+   bg();
+   const x0=200,y0=120,cw=160,ch=104;
+   /* 表头：精子 */
+   ['A','a'].forEach((b,j)=>{
+     rr(x0+j*cw+8,y0-64,cw-16,48,10,'rgba(91,157,255,.14)',C.blue,2);
+     T('精子 '+b,x0+j*cw+cw/2,y0-32,19,C.blue,'center','700');
+   });
+   ['A','a'].forEach((b,i)=>{
+     rr(x0-140,y0+i*ch+16,116,ch-32,10,'rgba(255,158,199,.14)',C.pink,2);
+     T('卵细胞',x0-82,y0+i*ch+42,14,C.pink,'center');
+     T(b,x0-82,y0+i*ch+72,24,C.pink,'center','700');
+   });
+   const GT=[['AA','Aa'],['Aa','aa']];
+   for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+     const idx=i*2+j,x=x0+j*cw,y=y0+i*ch,g=S.cells[idx];
+     rr(x+8,y+8,cw-16,ch-16,12,g?'rgba(55,226,213,.08)':'rgba(6,12,24,.5)',
+       g?C.cyan:C.line,g?2:1.5);
+     if(g){
+       T(g,x+cw/2,y+48,30,g==='aa'?C.orange:C.cyan,'center','700');
+       eyeIcon(x+cw/2,y+74,20,g!=='aa',g!=='aa'?C.cyan:C.orange);
+     }else{
+       T('?',x+cw/2,y+ch/2+10,30,C.muted,'center');
+     }
+   }
+   const done=S.cells.every(Boolean);
+   if(done){
+     T('AA : Aa : aa = 1 : 2 : 1',W/2,388,22,C.text,'center','700');
+     T('双眼皮 : 单眼皮 = 3 : 1',W/2,428,24,C.gold,'center','700');
+   }else{
+     T('填完四格，数一数几种基因型、几种表现',W/2,412,16,C.muted,'center');
+   }
+ }
+},
+/* 8 ---------------------------------------------------------------- 大数模拟 */
+{
+ k:'第 9 站 · 统计', t:'3 : 1 是铁律吗？',
+ brief:'Aa × Aa 的爸妈，<em>每生 4 个孩子，一定 3 双 1 单吗？</em>点多几次，看比例怎么变。',
+ ctrls:()=>`<div class="row">
+  <button class="primary" data-act="born" data-n="1">生 1 个</button>
+  <button data-act="born" data-n="10">生 10 个</button>
+  <button data-act="born" data-n="100">生 100 个</button>
+  <button data-act="bornreset">重置</button></div>
+  <div class="part"><b>每个孩子都是独立的一次随机</b>
+  <span>双 : 单 = 3 : 1 是大量统计的规律，不是每个家庭都恰好如此。</span></div>`,
+ reset:()=>{S.n=0;S.dbl=0;S.sgl=0;S.recent=[];},
+ draw:()=>{
+   bg();
+   const n=S.n;
+   if(n===0){
+     T('还没有孩子，点左边「生 1 个」试试',W/2,H/2-10,18,C.muted,'center');
+     T('每个孩子：75% 双眼皮，25% 单眼皮',W/2,H/2+26,16,C.muted,'center');
+     return;
+   }
+   /* 柱状图 */
+   const maxV=Math.max(S.dbl,S.sgl,4),base=350,hMax=210;
+   [['双眼皮',S.dbl,C.cyan,230],['单眼皮',S.sgl,C.orange,500]].forEach(([nm,v,col,x])=>{
+     const h=v/maxV*hMax;
+     rr(x-70,base-h,140,h,8,col+'22',col,2);
+     if(h>0)ctx.fillStyle=col,ctx.globalAlpha=.25,ctx.fillRect(x-70,base-h,140,h),ctx.globalAlpha=1;
+     T(String(v),x,base-h-16,34,col,'center','700');
+     T(nm,x,base+32,19,col,'center','700');
+   });
+   line(110,base,660,base,C.line,2);
+   T('总数 '+n,W-30,44,16,C.muted,'right');
+   const ratio=S.sgl>0?(S.dbl/S.sgl).toFixed(2)+' : 1':'—';
+   T('双 : 单 = '+ratio,W-30,76,20,C.gold,'right','700');
+   T('理论值 3 : 1',W-30,102,13,C.muted,'right');
+   /* 最近出生的孩子 */
+   T('最近出生 →',30,424,13,C.muted);
+   S.recent.forEach((dbl,i)=>{
+     eyeIcon(140+i*30,418,11,dbl,dbl?C.cyan:C.orange);
+   });
+   if(n>=30)T(n>=100?'样本越多，比例越接近 3 : 1':'再多生一些，看比例往哪靠',W/2,462,16,C.green,'center','700');
+ }
+},
+/* 9 ---------------------------------------------------------------- 环境 */
+{
+ k:'第 10 站 · 不只基因', t:'基因一样，就长得一样吗？',
+ brief:'同卵双胞胎的基因<em>完全相同</em>。拖动滑块，让弟弟多晒太阳，看看会怎样。',
+ ctrls:()=>`<div class="sline"><span>弟弟每周户外日晒</span><b id="sunv">0 小时</b></div>
+  <input id="sun" type="range" min="0" max="14" step="1" value="0">
+  <div class="row"><button data-act="sunreset">重置</button></div>
+  <div class="part"><b>性状 = 基因 + 环境</b>
+  <span>晒黑的肤色不会写进基因，也不会传给孩子。</span></div>`,
+ reset:()=>{S.sun=0;},
+ draw:()=>{
+   bg();
+   T('同卵双胞胎：基因完全相同',W/2,48,18,C.cyan,'center','700');
+   const tan=Math.min(1,S.sun/14);
+   const mix=(a,b,t)=>{
+     const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)),pb=[1,3,5].map(i=>parseInt(b.substr(i,2),16));
+     return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('');
+   };
+   /* 太阳 */
+   if(S.sun>0){
+     const sx=610,sy=105;
+     circle(sx,sy,26,'rgba(255,209,102,'+(.3+.6*tan)+')');
+     for(let i=0;i<8;i++){
+       const a=i/8*7;
+       line(sx+Math.cos(a)*36,sy+Math.sin(a)*36,sx+Math.cos(a)*48,sy+Math.sin(a)*48,
+         'rgba(255,209,102,'+(.3+.6*tan)+')',3);
+     }
+   }
+   face(220,220,96,{eye:'double',hair:'straight',skin:'#f2c9a0'});
+   face(540,220,96,{eye:'double',hair:'straight',skin:mix('#f2c9a0','#a9713f',tan)});
+   T('哥哥 · 室内学习',220,372,17,C.text,'center','700');
+   T('弟弟 · 户外运动',540,372,17,C.text,'center','700');
+   T(tan<.02?'现在，两人肤色一样':
+     tan<.5?'弟弟肤色变深了，基因变了吗？':
+     '差别很明显了：变的是肤色，不是基因',W/2,432,18,tan<.02?C.muted:C.gold,'center','700');
+ }
+},
+/* 10 --------------------------------------------------------------- DNA 侦探 */
+{
+ k:'第 11 站 · 基因侦探', t:'DNA 能当「指纹」用吗？',
+ brief:'现场留下一滴血。对比三个嫌疑人的 DNA 条带（示意图），<em>找出匹配的人</em>。',
+ ctrls:()=>`<div class="grid3">
+  <button data-act="sus" data-s="0">嫌疑人 甲</button>
+  <button data-act="sus" data-s="1">嫌疑人 乙</button>
+  <button data-act="sus" data-s="2">嫌疑人 丙</button></div>
+  <div class="part"><b>除了同卵双胞胎，每个人的 DNA 都不同</b>
+  <span>比对多个位点的条带，全对上才是同一人。亲子鉴定也是这个原理。</span></div>`,
+ reset:()=>{S.sus=-1;},
+ draw:()=>{
+   bg();
+   /* 6 个位点的条带位置（归一化 0~1） */
+   const SCENE=[.18,.42,.30,.66,.52,.80];
+   const SUS=[
+     [.18,.55,.30,.66,.24,.80],   /* 甲：3 个位点不同 */
+     SCENE.slice(),               /* 乙：全同 */
+     [.70,.42,.30,.15,.52,.44]];  /* 丙：3 个位点不同 */
+   const drawLane=(x,nm,bands,col)=>{
+     rr(x-62,86,124,320,10,'rgba(6,12,24,.55)',C.line,1.5);
+     T(nm,x,66,17,col,'center','700');
+     bands.forEach(v=>{
+       const y=110+v*270;
+       rr(x-44,y-6,88,12,4,col+'cc');
+     });
+   };
+   drawLane(230,'现场 DNA',SCENE,C.gold);
+   if(S.sus<0){
+     T('点左边的按钮，把嫌疑人的条带调出来',W/2+90,250,16,C.muted,'center');
+     T('比一比：6 个位点的条带位置',W/2+90,286,15,C.muted,'center');
+   }else{
+     const bands=SUS[S.sus],nm=['嫌疑人 甲','嫌疑人 乙','嫌疑人 丙'][S.sus];
+     drawLane(520,nm,bands,C.blue);
+     let same=0;
+     SCENE.forEach((v,i)=>{
+       const y=110+v*270,ok=Math.abs(bands[i]-v)<.001;
+       if(ok)same++;
+       const col=ok?C.green:C.red;
+       line(296,y,454,y,ok?'rgba(126,231,135,.35)':'rgba(255,107,122,.30)',1.5,[4,5]);
+       if(!ok){
+         T('×',380,110+bands[i]*270+6,18,C.red,'center','700');
+       }
+     });
+     T('6 个位点，对上 '+same+' 个',380,448,18,same===6?C.green:C.red,'center','700');
+   }
+ }
+},
+/* 11 --------------------------------------------------------------- 收尾 */
+{
+ k:'第 12 站 · 收尾', t:'现在，你能回答第一页的问题了吗？',
+ brief:'孩子像爸妈，因为<em>基因一半来自爸爸、一半来自妈妈</em>；基因加上环境，长成独一无二的你。',
+ reset:()=>{},
+ draw:(dt,t)=>{
+   bg();
+   const nodes=[['细胞核',100],['染色体',235],['DNA',370],['基因',505],['性状',640]];
+   nodes.forEach(([nm,x],i)=>{
+     rr(x-56,150,112,96,14,'#142239',i===4?C.gold:C.cyan,2);
+     T(nm,x,232,20,i===4?C.gold:C.text,'center','700');
+     if(i<4)arrow(x+62,198,x+70+8,198,C.muted,2,8);
+   });
+   /* 小图标 */
+   circle(100,182,16,'rgba(55,226,213,.15)',C.cyan,2);
+   chromosome(235,182,36,C.blue,6);
+   helix(370,182,66,10,1.4,t*.8,C.cyan,C.pink,false);
+   rr(478,172,54,20,5,'rgba(255,209,102,.2)',C.gold,1.5);
+   eyeIcon(640,182,24,true,C.gold);
+   /* 层级说明 */
+   T('说明书藏在核里',100,286,13,C.muted,'center');
+   T('DNA + 蛋白质',235,286,13,C.muted,'center');
+   T('长长的双螺旋',370,286,13,C.muted,'center');
+   T('决定一个特征',505,286,13,C.muted,'center');
+   T('你看到的模样',640,286,13,C.muted,'center');
+   rr(60,340,640,64,14,'rgba(255,209,102,.08)',C.gold,2);
+   T('基因（先天） + 环境（后天） = 独一无二的你',W/2,381,23,C.gold,'center','700');
+   T('回去看看第一页：哥哥和妹妹，分别像谁？',W/2,448,16,C.cyan,'center');
+ }
+}
+];
+
+/* ========================= 页面调度 ========================= */
+const TOTAL=steps.length+2;           /* 封面 + 12 站 + 结束页 */
+const navs=['封面 · 读懂生命说明书',...steps.map(s=>s.t),'结束 · 独一无二的你'];
+const stage=$('stage'),overlay=$('overlay'),toc=$('toc'),blackout=$('blackout');
+function fit(){stage.style.setProperty('--scale',Math.min(innerWidth/1280,innerHeight/720));}
+addEventListener('resize',fit);fit();
+
+navs.forEach((n,i)=>{
+  const d=document.createElement('div');d.className='toc-item';
+  d.innerHTML='<div class="n">'+String(i+1).padStart(2,'0')+'</div><div class="t">'+n+'</div>';
+  d.addEventListener('click',e=>{e.stopPropagation();go(i,{all:true});closeOverlay();});
+  toc.appendChild(d);
+});
+
+function lessonReveals(){
+  const a=[$('lesson').querySelector('.head'),$('brief'),$('lesson').querySelector('.screen')];
+  if($('controls').innerHTML.trim())a.push($('controls'));
+  return a;
+}
+function setReveal(n){
+  stepIdx=Math.max(0,Math.min(pageReveals.length,n));
+  pageReveals.forEach((el,i)=>el.classList.toggle('on',i<stepIdx));
+  let within=0;
+  if(pageReveals.length>1)within=(stepIdx-1)/(pageReveals.length-1);
+  $('bar').style.width=Math.max(0,Math.min(1,(cur+within)/(TOTAL-1)))*100+'%';
+}
+function go(i,opts){
+  const all=!!(opts&&opts.all);
+  cur=Math.max(0,Math.min(TOTAL-1,i));
+  const cover=document.querySelector('.cover'),lesson=$('lesson'),end=document.querySelector('.end');
+  const onCover=cur===0,onEnd=cur===TOTAL-1,onLesson=!onCover&&!onEnd;
+  cover.classList.toggle('active',onCover);
+  lesson.classList.remove('active');
+  end.classList.remove('active');
+  if(onLesson){
+    const s=steps[cur-1];
+    $('title').textContent=s.t;
+    $('brief').innerHTML=s.brief;
+    $('controls').innerHTML=s.ctrls?s.ctrls():'';
+    S={};fb('');if(s.reset)s.reset();
+    pageReveals=lessonReveals();
+    lesson.classList.add('no-transition');
+    pageReveals.forEach(el=>el.classList.remove('on'));
+    void lesson.offsetWidth;
+    lesson.classList.remove('no-transition');
+    lesson.classList.add('active');
+    setReveal(all?pageReveals.length:1);
+  }else if(onEnd){
+    pageReveals=[end.querySelector('.big'),end.querySelector('.cn')];
+    end.classList.add('no-transition');
+    pageReveals.forEach(el=>el.classList.remove('on'));
+    void end.offsetWidth;
+    end.classList.remove('no-transition');
+    end.classList.add('active');
+    setReveal(all?pageReveals.length:1);
+  }else{
+    pageReveals=[];setReveal(0);
+  }
+  $('pager').innerHTML='<b>'+String(cur+1).padStart(2,'0')+'</b> / '+TOTAL;
+  $('btnPrev').disabled=cur===0;
+  $('btnNext').disabled=cur===TOTAL-1;
+  Array.from(toc.children).forEach((c,j)=>c.classList.toggle('cur',j===cur));
+}
+const blocked=()=>blackout.classList.contains('show')||overlay.classList.contains('show');
+const next=()=>{
+  if(blocked())return;
+  if(stepIdx<pageReveals.length)setReveal(stepIdx+1);
+  else if(cur<TOTAL-1)go(cur+1);
+};
+const prev=()=>{if(!blocked()&&cur>0)go(cur-1,{all:true});};
+function closeOverlay(){overlay.classList.remove('show');}
+function toggleOverlay(){overlay.classList.toggle('show');}
+function toggleBlack(){blackout.classList.toggle('show');}
+function toggleFull(){
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+  else document.exitFullscreen&&document.exitFullscreen();
+}
+$('btnMenu').addEventListener('click',e=>{e.stopPropagation();toggleOverlay();});
+$('btnFull').addEventListener('click',e=>{e.stopPropagation();toggleFull();});
+$('btnPrev').addEventListener('click',e=>{e.stopPropagation();prev();});
+$('btnNext').addEventListener('click',e=>{e.stopPropagation();next();});
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeOverlay();});
+blackout.addEventListener('click',toggleBlack);
+
+/* 点击空白推进（按钮/滑块除外） */
+stage.addEventListener('click',e=>{
+  if(e.target.closest('button,input,label,a,.controls,.ctrls,.pnav,.overlay,.toc-item,.blackout'))return;
+  if(overlay.classList.contains('show')){closeOverlay();return;}
+  next();
+});
+/* 滚轮翻页 */
+let wAcc=0,wTimer=0;
+const NOTCH=40;
+function flushWheel(){const a=wAcc;wAcc=0;if(Math.abs(a)>=24)(a>0?next():prev());}
+stage.addEventListener('wheel',e=>{
+  if(e.target.closest('.controls,.overlay'))return;
+  const d=e.deltaY*(e.deltaMode===1?16:(e.deltaMode===2?400:1));
+  if(!d)return;
+  if(Math.abs(d)>=NOTCH){wAcc=0;clearTimeout(wTimer);d>0?next():prev();return;}
+  wAcc+=d;clearTimeout(wTimer);wTimer=setTimeout(flushWheel,90);
+},{passive:true});
+let tx=0,ty=0;
+stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(e.target.closest('button,input,label,.controls,.overlay'))return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<45)return;
+  (Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?next():prev();
+},{passive:true});
+/* 键盘 */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.key!=='Escape')return;
+  if((e.key===' '||e.key==='Enter')&&e.target.tagName==='BUTTON')return;
+  switch(e.key){
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+      e.preventDefault();next();break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+      e.preventDefault();prev();break;
+    case 'Home': e.preventDefault();go(0);break;
+    case 'End': e.preventDefault();go(TOTAL-1,{all:true});break;
+    case 'f': case 'F': toggleFull();break;
+    case 'o': case 'O': toggleOverlay();break;
+    case 'b': case 'B': toggleBlack();break;
+    case 'Escape': closeOverlay();blackout.classList.remove('show');break;
+  }
+});
+
+/* ========================= 互动分发 ========================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset;
+  switch(a){
+   /* 第 2 站：先天 / 后天 */
+   case 'trait': {
+     if(S.judged)break;
+     const i=+v.i;
+     S.picked.has(i)?S.picked.delete(i):S.picked.add(i);
+     el.classList.toggle('sel',S.picked.has(i));
+     break;}
+   case 'traitsubmit': {
+     const want=[0,1,2];
+     const ok=S.picked.size===3&&want.every(i=>S.picked.has(i));
+     S.judged=true;
+     document.querySelectorAll('[data-act="trait"]').forEach(o=>{
+       const i=+o.dataset.i;
+       o.classList.remove('sel');
+       if(i<3)o.classList.add('right');
+       else if(S.picked.has(i))o.classList.add('wrong');
+     });
+     fb(ok?'全对！眼皮、卷舌、血型写在基因里；晒黑、发型、肌肉是后天的，不遗传。':
+       '看演示台：眼皮、卷舌、血型才是遗传的；晒黑、发型、肌肉是后天改变的，不遗传。',
+       ok?'good':'bad');
+     break;}
+   /* 第 3 站：放大 */
+   case 'zoomin': S.lv=Math.min(3,S.lv+1);
+     fb(['','细胞核里有染色体。','染色体拆开是 DNA 和蛋白质。','DNA 就是我们要找的说明书。'][S.lv]);break;
+   case 'zoomout': S.lv=0;fb('');break;
+   /* 第 4 站：碱基配对 */
+   case 'base': {
+     if(S.filled.length>=6)break;
+     const i=S.filled.length,PAIR={A:'T',T:'A',C:'G',G:'C'};
+     if(v.b===PAIR[S.seq[i]]){
+       S.filled.push(v.b);S.err=-1;
+       if(S.filled.length>=6)fb('全部配对成功！A 对 T，C 对 G，梯子两边永远互补。','good');
+       else fb('对了，下一个。','good');
+     }else{
+       S.err=i;
+       fb('不对。想想规则：'+S.seq[i]+' 应该配谁？','bad');
+     }
+     break;}
+   case 'basereset': S.filled=[];S.err=-1;fb('');break;
+   /* 第 5 站：基因 */
+   case 'gene': {
+     S.g=+v.g;
+     document.querySelectorAll('[data-act="gene"]').forEach(b=>b.classList.toggle('sel',+b.dataset.g===S.g));
+     fb(['眼皮类型由这一段序列决定。','能否卷舌由这一段序列决定。','血型由这一段序列决定。'][S.g]);
+     break;}
+   /* 第 6 站：基因型 */
+   case 'gt': {
+     S.gt=v.g;
+     document.querySelectorAll('[data-act="gt"]').forEach(b=>b.classList.toggle('sel',b.dataset.g===S.gt));
+     fb({AA:'两个显性基因：双眼皮。',
+       Aa:'一显一隐：双眼皮！但 a 还藏着，可能传给孩子。',
+       aa:'两个隐性基因：单眼皮。'}[S.gt],S.gt==='aa'?'':'good');
+     break;}
+   /* 第 7 站：分离 */
+   case 'split': {
+     if(S[v.p]>0)break;
+     S[v.p]=.001;
+     fb(v.p==='dad'?'看：A 和 a 分开，进入不同的精子。':'看：A 和 a 分开，进入不同的卵细胞。');
+     break;}
+   case 'splitreset': S.dad=0;S.mom=0;fb('');break;
+   /* 第 8 站：棋盘 */
+   case 'cross1': {
+     const empty=S.cells.map((c,i)=>c?null:i).filter(i=>i!==null);
+     if(!empty.length){fb('四格已填满，看下面的比例。');break;}
+     const pick=empty[Math.floor(Math.random()*empty.length)];
+     S.cells[pick]=[['AA','Aa'],['Aa','aa']][Math.floor(pick/2)][pick%2];
+     if(S.cells.every(Boolean))fb('AA:Aa:aa = 1:2:1，所以双眼皮:单眼皮 = 3:1。','good');
+     break;}
+   case 'crossall': {
+     S.cells=['AA','Aa','Aa','aa'];
+     fb('AA:Aa:aa = 1:2:1，所以双眼皮:单眼皮 = 3:1。','good');break;}
+   case 'crossreset': S.cells=[null,null,null,null];fb('');break;
+   /* 第 9 站：统计 */
+   case 'born': {
+     const n=+v.n;
+     for(let i=0;i<n;i++){
+       const g=[['A','A'],['A','a'],['A','a'],['a','a']][Math.floor(Math.random()*4)];
+       const dbl=!(g[0]==='a'&&g[1]==='a');
+       S.n++;dbl?S.dbl++:S.sgl++;
+       S.recent.push(dbl);if(S.recent.length>20)S.recent.shift();
+     }
+     if(S.n===4&&S.dbl===4)fb('4 个全是双眼皮！3:1 不是每个小家庭都成立，继续生。');
+     else if(S.n>=100)fb('样本多了，比例就靠近 3:1。这就是「统计规律」。','good');
+     break;}
+   case 'bornreset': S.n=0;S.dbl=0;S.sgl=0;S.recent=[];fb('');break;
+   /* 第 10 站：日晒 */
+   case 'sunreset': S.sun=0;$('sun').value=0;$('sunv').textContent='0 小时';fb('');break;
+   /* 第 11 站：DNA 侦探 */
+   case 'sus': {
+     S.sus=+v.s;
+     document.querySelectorAll('[data-act="sus"]').forEach(b=>b.classList.toggle('sel',+b.dataset.s===S.sus));
+     if(S.sus===1)fb('6 个位点全部对上！就是乙。除了同卵双胞胎，没有两个人的 DNA 完全相同。','good');
+     else fb('有条带对不上，排除。换一个人再比。','bad');
+     break;}
+  }
+});
+/* 滑块 */
+document.addEventListener('input',e=>{
+  if(e.target.id==='sun'){S.sun=+e.target.value;$('sunv').textContent=S.sun+' 小时';}
+});
+
+/* ========================= 动画主循环 ========================= */
+let last=performance.now(),tt=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
+  if(cur===0)drawCover(tt);
+  else if(cur>0&&cur<TOTAL-1){
+    const s=steps[cur-1];
+    const screenOn=$('lesson').querySelector('.screen').classList.contains('on');
+    if(screenOn&&s.tick)s.tick(dt,tt);
+    if(s.draw)s.draw(dt,tt);
+  }
+  requestAnimationFrame(loop);
+}
+go(0);requestAnimationFrame(loop);
+/* 支持 #3 直接定位某一页（与目录编号一致），方便课前打开 */
+function applyHash(){
+  const h=(location.hash||'').match(/#(\d+)/);
+  if(h){const n=parseInt(h[1],10)-1;if(n>=0&&n<TOTAL)go(n,{all:true});}
+}
+applyHash();
+addEventListener('hashchange',applyHash);
+</script>
+</body>
+</html>
