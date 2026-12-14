@@ -572,15 +572,30 @@ const steps=[
  draw:(dt,t)=>{
    bg();
    const segs=[{x:170,nm:'基因①'},{x:380,nm:'基因②'},{x:590,nm:'基因③'}];
+   const PH=0;                                  /* 静止：基因是 DNA 上固定的一段，不能流动 */
    /* 长 DNA 带 */
-   helix(W/2,110,600,20,5,t*.6,'rgba(55,226,213,.55)','rgba(255,158,199,.55)',false);
+   helix(W/2,110,600,20,5,PH,'rgba(55,226,213,.55)','rgba(255,158,199,.55)',false);
+   /* 选中的那一段在原位提亮，和上方的框对齐 */
+   ctx.save();
+   ctx.beginPath();ctx.rect(segs[S.g].x-70,72,140,76);ctx.clip();
+   helix(W/2,110,600,20,5,PH,C.cyan,C.pink,false);
+   ctx.restore();
+   /* 未选中的框压暗，把选中的片段衬出来 */
    segs.forEach((s,i)=>{
-     const on=S.g===i;
-     rr(s.x-72,70,144,80,10,on?'rgba(255,209,102,.16)':'rgba(6,12,24,.35)',
-       on?C.gold:'rgba(120,160,220,.25)',on?2.5:1.2);
-     T(s.nm,s.x,50,15,on?C.gold:C.muted,'center',on?'700':'400');
-     if(on)arrow(s.x,158,s.x,208,C.gold,2.5);
+     if(S.g===i)return;
+     rr(s.x-72,70,144,80,10,'rgba(6,12,24,.55)','rgba(120,160,220,.22)',1.2);
+     T(s.nm,s.x,50,15,C.muted,'center');
    });
+   const gx=segs[S.g];
+   rr(gx.x-72,70,144,80,10,null,C.gold,2.5);
+   T(gx.nm,gx.x,50,15,C.gold,'center','700');
+   /* 引线：从选中的框折到中间的说明图标，别落在空处 */
+   const RY=200;
+   ctx.strokeStyle=C.gold;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(gx.x,158);ctx.lineTo(gx.x,RY);
+   if(Math.abs(gx.x-W/2)>1)ctx.lineTo(W/2,RY);
+   ctx.stroke();
+   arrow(W/2,RY,W/2,RY+26,C.gold,2.5);
    const info=[
      {nm:'决定眼皮类型',desc:'双眼皮还是单眼皮'},
      {nm:'决定能否卷舌',desc:'舌头能不能卷成 U 形'},
@@ -871,7 +886,7 @@ const steps=[
    /* 小图标 */
    circle(100,182,16,'rgba(55,226,213,.15)',C.cyan,2);
    chromosome(235,182,36,C.blue,6);
-   helix(370,182,66,10,1.4,t*.8,C.cyan,C.pink,false);
+   helix(370,182,66,10,1.4,0,C.cyan,C.pink,false);
    rr(478,172,54,20,5,'rgba(255,209,102,.2)',C.gold,1.5);
    eyeIcon(640,182,24,true,C.gold);
    /* 层级说明 */
