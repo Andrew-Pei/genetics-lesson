@@ -952,7 +952,7 @@ const steps=[
 ];
 
 /* ========================= 第 3 站：真实 3D 显微场景 ========================= */
-const bio3D={ready:false,lv:0,yaw:0,pitch:0};
+const bio3D={ready:false,lv:0,yaw:0,pitch:0,anchors:{}};
 (function initBio3D(){
   if(!window.THREE)return;
   const host=document.getElementById('gl3d');
@@ -1067,8 +1067,10 @@ const bio3D={ready:false,lv:0,yaw:0,pitch:0};
       e.position.copy(nucPos);e.rotation.set(.7+i*.08,.25,-.55+i*.08);e.scale.y=.76;
     }
     /* 线粒体：椭球外膜 + 内部嵴 */
+    let mitoRef=null;
     function mitochondrion(x,y,z,s,rot){
       const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.set(rot,.4,rot*.6);cytoG.add(g);
+      if(!mitoRef)mitoRef=g;
       const body=mesh(new THREE.CylinderGeometry(.13,.13,.36,20),MAT.mito,g);
       sphere(.13,MAT.mito,g,20).position.y=.18;sphere(.13,MAT.mito,g,20).position.y=-.18;
       for(let j=0;j<4;j++){
@@ -1099,9 +1101,11 @@ const bio3D={ready:false,lv:0,yaw:0,pitch:0};
     /* 细胞核：核膜、核孔、核仁 */
     const nucleusG=new THREE.Group();nucleusG.position.copy(nucPos);root.add(nucleusG);
     sphere(1.03,MAT.nucleus,nucleusG,64);sphere(.975,MAT.nucInner,nucleusG,48);
+    let poreRef=null;
     for(let i=0;i<28;i++){
       const u=rnd()*2-1,a=rnd()*Math.PI*2,q=Math.sqrt(1-u*u),n=V(q*Math.cos(a),u,q*Math.sin(a));
       const p=mesh(new THREE.TorusGeometry(.055,.012,6,18),MAT.pore,nucleusG);
+      if(!poreRef)poreRef=p;
       p.position.copy(n).multiplyScalar(1.035);p.lookAt(n.clone().multiplyScalar(2));
     }
     const nucleolus=sphere(.27,MAT.nucleolus,nucleusG,40);nucleolus.position.set(.2,-.14,.22);
@@ -1114,8 +1118,10 @@ const bio3D={ready:false,lv:0,yaw:0,pitch:0};
       tube([V(.28,.48,0),V(.14,.24,-.03),V(0,0,0),V(-.14,-.24,.03),V(-.28,-.48,0)],.085,mat,g,28);
       return g;
     }
+    let chromatinRef=null;
     for(let i=0;i<12;i++){
       const c=miniChromosome(i%2?MAT.chromPink:MAT.chromBlue);chromatinG.add(c);
+      if(!chromatinRef)chromatinRef=c;
       const a=i/12*Math.PI*2,r=.35+(i%3)*.16;
       c.position.set(Math.cos(a)*r,(i%4-1.5)*.27,Math.sin(a)*r);
       c.scale.setScalar(.55+(i%3)*.08);c.rotation.set(i*.37,i*.73,i*.29);
@@ -1196,6 +1202,23 @@ const bio3D={ready:false,lv:0,yaw:0,pitch:0};
       const w=host.clientWidth,h=host.clientHeight;
       if(w&&h&&(w!==lastW||h!==lastH)){lastW=w;lastH=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
       renderer.render(scene,camera);
+      /* 把三维结构上的真实锚点投影到 760×480 标注画布，箭头逐帧跟随 */
+      const project=(obj,local)=>{
+        const p=local?obj.localToWorld(local.clone()):obj.getWorldPosition(new THREE.Vector3());
+        p.project(camera);
+        const x=(p.x+1)*380,y=(1-p.y)*240;
+        return {x,y,visible:p.z<1&&x>10&&x<750&&y>72&&y<390};
+      };
+      bio3D.anchors.membrane=project(root,V(2.35,.55,.25));
+      bio3D.anchors.nucleus=project(nucleusG);
+      bio3D.anchors.mito=project(mitoRef);
+      bio3D.anchors.envelope=project(nucleusG,V(.72,.42,.58).normalize().multiplyScalar(1.03));
+      bio3D.anchors.pore=project(nucleusG,poreRef.position);
+      bio3D.anchors.chromatin=project(chromatinRef);
+      bio3D.anchors.chromatid=project(singleG,V(-.55,1.0,0));
+      bio3D.anchors.centromere=project(singleG,V(0,0,0));
+      bio3D.anchors.strand=project(dnaG,helixPoint(.24,0));
+      bio3D.anchors.basePair=project(dnaG,V(-L/2+.64*L,0,0));
     };
   }catch(err){
     console.warn('3D unavailable',err);bio3D.ready=false;
@@ -1210,20 +1233,25 @@ function bioOverlay(lv){
     if(i>0)arrow(x-108,48,x-58,48,i<=lv?C.cyan:C.line,2,7);
     T(names[i],x,54,17,col,'center',i===lv?'700':'400');
   }
+  const lead=(text,x,y,sx,sy,col,key,size)=>{
+    T(text,x,y,size||16,col,'center','700');
+    const p=bio3D.anchors[key];
+    if(p&&p.visible){arrow(sx,sy,p.x,p.y,col,2,6);circle(p.x,p.y,3.2,col);}
+  };
   if(lv===0){
-    T('细胞膜',622,132,16,C.blue,'center','700');arrow(590,145,555,185,C.blue,2,7);
-    T('细胞核',155,165,16,C.cyan,'center','700');arrow(195,177,292,218,C.cyan,2,7);
-    T('线粒体',596,330,14,C.orange,'center');arrow(566,316,520,288,C.orange,2,6);
+    lead('细胞膜',622,132,590,145,C.blue,'membrane');
+    lead('细胞核',155,165,195,177,C.cyan,'nucleus');
+    lead('线粒体',596,330,566,316,C.orange,'mito',14);
   }else if(lv===1){
-    T('核膜',604,144,16,C.cyan,'center','700');arrow(574,158,520,200,C.cyan,2,7);
-    T('核孔',580,338,14,C.muted,'center');arrow(550,322,505,288,C.muted,2,6);
-    T('染色质',150,150,16,C.pink,'center','700');arrow(190,164,288,210,C.pink,2,7);
+    lead('核膜',604,144,574,158,C.cyan,'envelope');
+    lead('核孔',580,338,550,322,C.muted,'pore',14);
+    lead('染色质',150,150,190,164,C.pink,'chromatin');
   }else if(lv===2){
-    T('姐妹染色单体',154,140,16,C.text,'center','700');arrow(218,154,316,184,C.text,2,7);
-    T('着丝粒',578,250,16,C.gold,'center','700');arrow(536,242,410,238,C.gold,2,7);
+    lead('姐妹染色单体',154,140,218,154,C.text,'chromatid');
+    lead('着丝粒',578,250,536,242,C.gold,'centromere');
   }else{
-    T('两条反向平行的链',164,142,15,C.cyan,'center','700');arrow(224,154,306,184,C.cyan,2,7);
-    T('碱基对',588,142,15,C.gold,'center','700');arrow(558,154,484,184,C.gold,2,7);
+    lead('两条反向平行的链',164,142,224,154,C.cyan,'strand',15);
+    lead('碱基对',588,142,558,154,C.gold,'basePair',15);
   }
   rr(54,400,652,66,12,'rgba(6,12,24,.78)','rgba(120,160,220,.25)',1.2);
   const cap=[
